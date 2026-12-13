@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Market</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:#0b0b14;color:#fff}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+header{padding:20px 20px 14px;background:#0b0b14;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+.logo{font-size:22px;font-weight:900;cursor:pointer}.logo span{color:#22c55e}
+.sell{background:#fff;color:#000;border:none;padding:9px 15px;border-radius:100px;font-weight:700;font-size:13px}
+.sell:active{transform:scale(.92)}
+.search{width:100%;background:#1a1a28;border:1px solid #2a2a3a;padding:14px 16px;border-radius:14px;color:#fff;outline:none;font-size:14px}
+.marquee-wrap{overflow:hidden;background:#22c55e;color:#000;padding:8px 0;font-weight:700;font-size:12px;white-space:nowrap}
+.marquee{display:inline-block;animation:marquee 20s linear infinite}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:18px 20px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;background:#1a1a28;color:#ccc;border:1px solid #2a2a3a;padding:9px 15px;border-radius:100px;font-size:13px}
+.cat:active{transform:scale(.92)}
+.cat.active{background:#fff;color:#000;font-weight:800}
+.hero{padding:8px 20px 20px}.hero h1{font-size:25px;margin:0;line-height:1.5}.hero p{color:#9ca3af;font-size:14px;margin:10px 0 0;line-height:1.7}
+.stats{display:flex;gap:12px;padding:0 20px 20px}.stat{flex:1;background:#151522;border:1px solid #26263a;padding:14px 8px;border-radius:14px;text-align:center}.stat b{font-size:18px;display:block}.stat small{color:#9ca3af;font-size:12px}
+.trust{margin:0 20px 24px;background:#141422;border:1px solid #26263a;padding:16px;border-radius:14px;font-size:13px;color:#d1d5db;line-height:1.8}
+.grid{display:flex;flex-direction:column;gap:32px;padding:0 20px 40px}
+.card{background:#151522;border:1px solid #26263a;border-radius:22px;overflow:hidden;animation:fadeUp .4s ease}
+.card-img-wrap{position:relative;height:220px;background:#000}
+.card-img-wrap img{width:100%;height:220px;object-fit:cover;display:block}
+.gbtn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.7);color:#fff;border:none;width:36px;height:36px;border-radius:100px;font-size:18px}
+.gcount{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:4px 12px;border-radius:100px;font-size:12px}
+.body{padding:22px}.tag{font-size:11px;color:#a78bfa;background:rgba(167,139,250,.15);padding:5px 10px;border-radius:100px}
+.body h3{font-size:17px;margin:16px 0 8px;line-height:1.5}.body p{color:#9ca3af;font-size:13.5px;margin:0;line-height:1.7}
+.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:14px}
+.price{font-size:21px;font-weight:900;white-space:nowrap}.price small{font-size:12px;color:#9ca3af}
+.buy{display:inline-block;background:#25D366;color:#000;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:800;font-size:13px;animation:pulse 2s infinite}
+.details-btn{background:#26263a;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:600;font-size:13px}
+.details-btn:active{transform:scale(.92)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}.modal.open .box{animation:fadeUp .3s ease}
+.box{background:#171727;padding:24px;border-radius:24px 24px 0 0;width:100%;max-height:92vh;overflow:auto;padding-bottom:32px}
+input,select,textarea{width:100%;padding:14px;margin:10px 0;background:#1f1f30;border:1px solid #2a2a3a;border-radius:12px;color:#fff;outline:none;font-size:14px}
+input.error,textarea.error{border-color:#ef4444}
+.btn{border:none;padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}
+.btn:active{transform:scale(.95)}
+.wa-link{display:block;background:#25D366;color:#000;padding:12px;border-radius:10px;font-weight:800;text-decoration:none;font-size:14px;margin-top:12px;text-align:center}
+.status{font-size:11px;padding:4px 9px;border-radius:100px}
+.status-ok{background:rgba(34,197,94,.2);color:#22c55e}.status-pending{background:rgba(251,191,36,.2);color:#fbbf24}
+.msg{display:none;padding:12px;border-radius:10px;font-size:13px;margin:10px 0;line-height:1.6;text-align:center}
+.msg.err{display:block;background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid #ef4444}
+.msg.ok{display:block;background:rgba(34,197,94,.15);color:#86efac;border:1px solid #22c55e}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:12px 20px;border-radius:100px;font-weight:800;font-size:14px;z-index:100;display:none;white-space:nowrap}
+.upload-box{border:2px dashed #3a3a55;background:#1f1f30;border-radius:16px;padding:22px;text-align:center;margin:10px 0;cursor:pointer}
+.upload-box .plus{width:56px;height:56px;background:#2a2a3a;border-radius:100px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 10px;color:#22c55e}
+.upload-box p{margin:0;color:#9ca3af;font-size:13px;line-height:1.6}.upload-box b{color:#fff}
+.preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.preview-grid div{position:relative}.preview-grid img{width:100%;height:70px;object-fit:cover;border-radius:10px}
+.preview-grid button{position:absolute;top:-6px;left:-6px;background:#ef4444;color:#fff;border:none;width:20px;height:20px;border-radius:100px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top"><div class="logo" onclick="logoClick()">GAME<span>MARKET</span> 🎮</div><button class="sell" onclick="openModal('sellModal')">+ اعرض حسابك</button></div>
+<input class="search" placeholder="🔍 ابحث عن حساب..." oninput="search(this.value)">
+</header>
+
+<div class="marquee-wrap"><div class="marquee">✅ تم بيع 15 حساب بنجاح &nbsp;•&nbsp; 🔒 وسيط مضمون 100% &nbsp;•&nbsp; 💸 دفع فودافون كاش &nbsp;•&nbsp; ⚡ تسليم سريع &nbsp;•&nbsp;</div></div>
+
+<div class="cats">
+<button class="cat active" onclick="filterCat('all',this)">الكل</button>
+<button class="cat" onclick="filterCat('pes',this)">بيس eFootball</button>
+<button class="cat" onclick="filterCat('pubg',this)">ببجي PUBG</button>
+<button class="cat" onclick="filterCat('freefire',this)">فري فاير</button>
+<button class="cat" onclick="filterCat('other',this)">ألعاب أخرى</button>
+</div>
+
+<div class="hero"><h1>حسابات ألعاب موثوقة،<br>من غير نصب.</h1><p>فلوسك عندنا لحد ما تستلم حسابك.</p></div>
+<div class="stats"><div class="stat"><b>15+</b><small>عملية بيع</small></div><div class="stat"><b>100%</b><small>مضمون</small></div><div class="stat"><b>10%</b><small>عمولة فقط</small></div></div>
+<div class="trust">🔒 <b>ازاي الشرا بيتم؟</b><br>1. تدوس اشتري ويفتح واتساب الادمن<br>2. تبعت الفلوس فودافون كاش<br>3. الادمن يسلمك الحساب<br>4. الادمن يحول الفلوس للبايع</div>
+<div class="grid" id="grid"></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="passModal"><div class="box">
+<h2 style="margin:0">🔐 دخول الادمن</h2><p style="color:#9ca3af;font-size:13px">دوس على اللوجو 5 مرات.</p>
+<input id="adminPass" type="password" placeholder="اكتب باسورد الادمن" inputmode="numeric"><div class="msg" id="passMsg"></div>
+<button class="btn" style="background:#22c55e;color:#fff;width:100%;padding:13px" onclick="checkPass()">دخول</button><button class="btn" style="background:#2a2a3a;color:#fff;width:100%;margin-top:10px" onclick="closeModal('passModal')">اقفل</button>
+</div></div>
+
+<div class="modal" id="detailModal"><div class="box"><img id="dImg" style="width:100%;height:220px;object-fit:cover;border-radius:14px"><h2 id="dTitle" style="margin:16px 0 8px"></h2><p id="dDesc" style="color:#9ca3af;line-height:1.7"></p><div id="dPrice" style="font-size:22px;font-weight:900;color:#22c55e;margin-top:12px"></div><a id="dBuy" href="#" target="_blank" class="wa-link">اشتري على واتساب ✅</a><button class="btn" style="background:#2a2a3a;color:#fff;width:100%;margin-top:10px" onclick="closeModal('detailModal')">اقفل</button></div></div>
+
+<div class="modal" id="sellModal"><div class="box">
+<h2 style="margin:0">اعرض حسابك للبيع</h2><p style="color:#9ca3af;font-size:14px;line-height:1.7">املا البيانات وارفع <b style="color:#fff">4 صور على الأقل</b>.</p>
+<select id="fCat"><option value="pes">بيس / eFootball</option><option value="pubg">ببجي</option><option value="freefire">فري فاير</option><option value="other">ألعاب أخرى</option></select>
+<input id="fTitle" placeholder="اسم الحساب">
+<input id="fPrice" type="number" placeholder="السعر بالجنيه" inputmode="numeric">
+<textarea id="fDesc" placeholder="تفاصيل الحساب..."></textarea>
+<input id="fPhone" placeholder="رقم واتساب بتاعك" inputmode="tel">
+<input type="file" id="fImages" accept="image/*" multiple style="display:none">
+<div class="upload-box" onclick="openPicker()">
+<div class="plus">+</div><b>اضغط هنا عشان تختار صور الحساب</b><p>لازم تختار 4 صور على الأقل</p><p id="imgCount" style="color:#22c55e;font-weight:800;margin-top:6px">0 / 4 صور</p>
+</div>
+<div class="preview-grid" id="previewGrid"></div>
+<div class="msg" id="sellMsg"></div>
+<button class="btn" style="background:#22c55e;color:#fff;width:100%;padding:13px;font-size:14px" onclick="submitAccount()">ابعت للمراجعة ✅</button>
+<button class="btn" style="background:#2a2a3a;color:#fff;width:100%;margin-top:10px" onclick="closeModal('sellModal')">اقفل</button>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="box">
+<h2 style="margin:0">لوحة التحكم 👑 - انت بس</h2>
+<div id="pending"></div><h3>الحسابات المعروضة حاليا</h3><div id="approvedList"></div>
+<button class="btn" style="background:#2a2a3a;color:#fff;width:100%;margin-top:12px" onclick="closeModal('adminModal')">اقفل</button>
+</div></div>
+
+<script>
+var WHATSAPP = "201120240509";
+var ADMIN_PASSWORD = "1812010";
+var currentCat = 'all';
+var logoClicks = 0;
+var uploadedImages = [];
+var imgIndex = {};
+
+function loadData(k, fb){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch(e){ return fb; } }
+var accounts = loadData('gm_final_accounts', null) || [
+{cat:'pubg',title:'حساب ببجي M4 تلجي - ليفل 72',price:950,images:['https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800','https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800','https://images.unsplash.com/photo-1560253023-3ec5d502959f?w=800','https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=800'],desc:'M4 تلجي ماكس + 3 بدلات نادرة',status:'approved'},
+{cat:'pes',title:'حساب بيس - ميسي 108',price:600,images:['https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800','https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800','https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800','https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=800'],desc:'ميسي 108، مبابي، هالاند',status:'approved'},
+{cat:'freefire',title:'حساب فري فاير - ساكورا نادرة',price:450,images:['https://images.unsplash.com/photo-1560253023-3ec5d502959f?w=800','https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800','https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800','https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=800'],desc:'سكن ساكورا + 8 أسلحة مطورة',status:'approved'},
+];
+var pending = loadData('gm_final_pending', []);
+function save(){ try{ localStorage.setItem('gm_final_accounts', JSON.stringify(accounts)); localStorage.setItem('gm_final_pending', JSON.stringify(pending)); }catch(e){} }
+function catName(c){ if(c=='pes') return 'بيس'; if(c=='pubg') return 'ببجي'; if(c=='freefire') return 'فري فاير'; return 'ألعاب أخرى'; }
+function waLink(m){ return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(m); }
+function showToast(t){ var el=document.getElementById('toast'); el.innerText=t; el.style.display='block'; setTimeout(function(){el.style.display='none'},2500); }
+function showMsg(id,t,ok){ var el=document.getElementById(id); el.className='msg '+(ok?'ok':'err'); el.innerText=t; el.style.display='block'; }
+
+function openPicker(){ document.getElementById('fImages').click(); }
+
+// --- ده التصليح: بنحسب الصورة أول ما تتقري، من غير canvas ---
+document.getElementById('fImages').addEventListener('change', function(){
+  var files = this.files;
+  if(!files || files.length==0) return;
+  for(var i=0;i<files.length;i++){
+    (function(file){
+      var reader = new FileReader();
+      reader.onload = function(e){
+        uploadedImages.push(e.target.result);
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    })(files[i]);
+  }
+  this.value = '';
+});
+function renderPreview(){
+  document.getElementById('imgCount').innerText = uploadedImages.length + ' / 4 صور' + (uploadedImages.length>=4 ? ' ✅ تمام' : ' - كمل لحد 4');
+  var html = '';
+  for(var i=0;i<uploadedImages.length;i++){ html += '<div><img src="'+uploadedImages[i]+'"><button onclick="removeImg('+i+')">×</button></div>'; }
+  document.getElementById('previewGrid').innerHTML = html;
+}
+function removeImg(i){ uploadedImages.splice(i,1); renderPreview(); }
+
+function nextImg(idx, dir){
+  var imgs = accounts[idx].images;
+  if(!imgs || imgs.length<=1) return;
+  if(imgIndex[idx]===undefined) imgIndex[idx]=0;
+  imgIndex[idx] = (imgIndex[idx] + dir + imgs.length) % imgs.length;
+  document.getElementById('img-'+idx).src = imgs[imgIndex[idx]];
+  document.getElementById('cnt-'+idx).innerText = (imgIndex[idx]+1) + ' / ' + imgs.length;
+}
+function logoClick(){ logoClicks++; if(logoClicks>=5){ logoClicks=0; document.getElementById('adminPass').value=''; openModal('passModal'); } setTimeout(function(){logoClicks=0},1500); }
+function checkPass(){ var p=document.getElementById('adminPass').value.trim(); if(p===ADMIN_PASSWORD){ closeModal('passModal'); openModal('adminModal'); renderPending(); } else { showMsg('passMsg','الباسورد غلط ❌', false); } }
+function render(){
+  var list = [];
+  for(var i=0;i<accounts.length;i++){ if(accounts[i].status=='approved' && (currentCat=='all' || accounts[i].cat==currentCat)) list.push(i); }
+  var html = '';
+  for(var j=0;j<list.length;j++){
+    var idx = list[j]; var a = accounts[idx]; var imgs = a.images || [];
+    html += '<div class="card"><div class="card-img-wrap"><img id="img-'+idx+'" src="'+imgs[0]+'">';
+    if(imgs.length>1){
+      html += '<button class="gbtn" style="right:8px" onclick="nextImg('+idx+',1)">‹</button><button class="gbtn" style="left:8px" onclick="nextImg('+idx+',-1)">›</button><div class="gcount"><span id="cnt-'+idx+'">1</span> / '+imgs.length+' 📷</div>';
+    }
+    html += '</div><div class="body"><span class="tag">'+catName(a.cat)+'</span> <span class="status status-ok">متاح ✅</span><h3>'+a.title+'</h3><p>'+a.desc+'</p><div class="price-row"><div class="price">'+a.price+' <small>جنيه</small></div><div style="display:flex;gap:8px"><a class="buy" href="'+waLink('عايز اشتري الحساب ده: '+a.title+' - '+a.price+' جنيه')+'" target="_blank">اشتري</a><button class="details-btn" onclick="openDetail('+idx+')">تفاصيل</button></div></div></div></div>';
+  }
+  document.getElementById('grid').innerHTML = html || '<p style="text-align:center;color:#888;padding:20px">مفيش حسابات هنا لسه</p>';
+}
+function openDetail(idx){ var a=accounts[idx]; document.getElementById('dImg').src=(a.images||[])[0]; document.getElementById('dTitle').innerText=a.title; document.getElementById('dDesc').innerText=a.desc; document.getElementById('dPrice').innerText=a.price+' جنيه'; document.getElementById('dBuy').href=waLink('عايز اشتري الحساب ده: '+a.title); openModal('detailModal'); }
+function filterCat(c,el){ currentCat=c; var btns=document.querySelectorAll('.cat'); for(var i=0;i<btns.length;i++) btns[i].classList.remove('active'); if(el) el.classList.add('active'); render(); }
+function search(q){ var cards=document.querySelectorAll('.card'); for(var i=0;i<cards.length;i++){ cards[i].style.display = cards[i].innerText.includes(q) ? 'block':'none'; } }
+function openModal(id){ document.getElementById(id).classList.add('open'); if(id=='adminModal') renderPending(); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function submitAccount(){
+  var titleEl=document.getElementById('fTitle'); var priceEl=document.getElementById('fPrice'); var phoneEl=document.getElementById('fPhone');
+  var cat=document.getElementById('fCat').value; var title=titleEl.value.trim(); var price=priceEl.value.trim(); var desc=document.getElementById('fDesc').value.trim(); var phone=phoneEl.value.trim();
+  titleEl.classList.remove('error'); priceEl.classList.remove('error'); phoneEl.classList.remove('error');
+  if(!title || !price || !phone){ showMsg('sellMsg','⚠️ كمل البيانات: الاسم والسعر ورقم الواتساب', false); if(!title) titleEl.classList.add('error'); if(!price) priceEl.classList.add('error'); if(!phone) phoneEl.classList.add('error'); return; }
+  if(uploadedImages.length < 4){ showMsg('sellMsg','📷 لازم تختار 4 صور على الأقل - انت اخترت '+uploadedImages.length+' بس', false); return; }
+  var a={cat:cat,title:title,price:price,images:uploadedImages.slice(),desc:desc,phone:phone,status:'pending'};
+  pending.push(a); save();
+  titleEl.value=''; priceEl.value=''; phoneEl.value=''; document.getElementById('fDesc').value=''; uploadedImages=[]; renderPreview();
+  closeModal('sellModal'); showToast('تم! حسابك بقى قيد المراجعة ✅');
+  var msg="في حساب جديد مستني المراجعة 🔔\nاللعبة: "+catName(cat)+"\nالاسم: "+title+"\nالسعر: "+price+" جنيه\nالتفاصيل: "+desc+"\nواتساب البايع: "+phone;
+  setTimeout(function(){ window.location.href=waLink(msg); },600);
+}
+function renderPending(){
+  var h='';
+  for(var i=0;i<pending.length;i++){ var a=pending[i]; var imgsHtml=''; for(var k=0;k<(a.images||[]).length;k++){ imgsHtml+='<img src="'+a.images[k]+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px">'; } h+='<div style="background:#1f1f30;padding:16px;border-radius:12px;margin:12px 0"><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">'+imgsHtml+'</div><b>'+a.title+'</b> <span class="status status-pending">قيد المراجعة ⏳</span><br>'+a.price+' جنيه - '+catName(a.cat)+'<br><small style="color:#9ca3af">'+a.desc+'<br>واتساب: '+a.phone+'</small><br><br><button class="btn" style="background:#22c55e;color:#fff" onclick="approve('+i+')">موافقة ✅</button> <button class="btn" style="background:#ef4444;color:#fff" onclick="reject('+i+')">رفض ❌</button></div>'; }
+  document.getElementById('pending').innerHTML = h || 'مفيش حسابات مستنية';
+  var h2='';
+  for(var j=0;j<accounts.length;j++){ if(accounts[j].status=='approved'){ h2+='<div style="background:#1f1f30;padding:12px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center"><span><b>'+accounts[j].title+'</b><br><small>'+accounts[j].price+' جنيه</small></span><button class="btn" style="background:#ef4444;color:#fff" onclick="deleteApproved('+j+')">حذف</button></div>'; } }
+  document.getElementById('approvedList').innerHTML = h2 || 'مفيش حسابات';
+}
+function approve(i){ var a=pending.splice(i,1)[0]; a.status='approved'; accounts.push(a); save(); render(); renderPending(); showToast('تم! الحساب نزل ✅'); }
+function reject(i){ pending.splice(i,1); save(); renderPending(); showToast('تم الرفض'); }
+function deleteApproved(idx){ accounts.splice(idx,1); save(); render(); renderPending(); showToast('تم الحذف'); }
+render();
+</script>
+   <footer>
+  <p>© 2026 نادر محمد - جميع الحقوق محفوظة</p>
+</footer>
+</body>
+</html>
